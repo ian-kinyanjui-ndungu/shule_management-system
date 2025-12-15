@@ -1,0 +1,59 @@
+{% extends 'school/base.html' %}
+
+{% block title %}Students List{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-user-graduate"></i> Students List</h2>
+        <a href="{% url 'school:student_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Student
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Admission No</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Classroom</th>
+                            <th>Parent Name</th>
+                            <th>Parent Phone</th>
+                            <th>Enrollment Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.admission_number }}</td>
+                            <td>{{ student.user_profile.user.get_full_name }}</td>
+                            <td>{{ student.user_profile.user.email }}</td>
+                            <td>{{ student.classroom.name|default:"Not assigned" }}</td>
+                            <td>{{ student.parent_name|default:"N/A" }}</td>
+                            <td>{{ student.parent_phone|default:"N/A" }}</td>
+                            <td>{{ student.enrollment_date|date:"Y-m-d" }}</td>
+                            <td>
+                                {% if student.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center">No students found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

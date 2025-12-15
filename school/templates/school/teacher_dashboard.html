@@ -1,0 +1,224 @@
+{% extends 'school/base.html' %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    .profile-icon {
+        font-size: 4rem;
+        margin-bottom: 15px;
+    }
+    .info-item {
+        margin-bottom: 10px;
+        padding: 10px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 8px;
+    }
+    .subject-card {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .subject-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin: 5px;
+        display: inline-block;
+    }
+    .stats-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .stat-number {
+        font-size: 3rem;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+    .action-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .action-btn {
+        border-radius: 10px;
+        padding: 12px 25px;
+        font-weight: 600;
+        margin: 5px;
+    }
+    .marks-table-wrapper {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">
+                <i class="fas fa-chalkboard-teacher text-primary"></i> 
+                Teacher Dashboard
+            </h1>
+            <p class="lead text-muted">Welcome back, {{ teacher.user_profile.user.get_full_name }}!</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="profile-card">
+                <div class="text-center">
+                    <i class="fas fa-user-circle profile-icon"></i>
+                    <h3>{{ teacher.user_profile.user.get_full_name }}</h3>
+                    <p class="mb-3">Teacher Profile</p>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-id-badge me-2"></i>
+                    <strong>Employee No:</strong> {{ teacher.employee_number }}
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-envelope me-2"></i>
+                    <strong>Email:</strong> {{ teacher.user_profile.user.email }}
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-phone me-2"></i>
+                    <strong>Phone:</strong> {{ teacher.user_profile.phone|default:"Not set" }}
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-graduation-cap me-2"></i>
+                    <strong>Qualification:</strong> {{ teacher.qualification|default:"N/A" }}
+                </div>
+            </div>
+
+            <div class="subject-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-book-open me-2"></i>My Subjects
+                </h4>
+                <div>
+                    {% for subject in subjects %}
+                        <div class="subject-badge">
+                            <i class="fas fa-book me-2"></i>
+                            <strong>{{ subject.code }}</strong> - {{ subject.name }}
+                        </div>
+                    {% empty %}
+                        <p class="mb-0"><i class="fas fa-info-circle me-2"></i>No subjects assigned</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="stats-card">
+                        <i class="fas fa-chart-line text-info" style="font-size: 3rem;"></i>
+                        <div class="stat-number text-info">{{ total_marks_entered }}</div>
+                        <div class="text-muted">Marks Entered</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stats-card">
+                        <i class="fas fa-book text-success" style="font-size: 3rem;"></i>
+                        <div class="stat-number text-success">{{ subjects.count }}</div>
+                        <div class="text-muted">Subjects Teaching</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-bolt text-warning"></i> Quick Actions
+                </h4>
+                <div class="d-flex flex-wrap">
+                    <a href="{% url 'school:mark_entry' %}" class="btn btn-primary action-btn">
+                        <i class="fas fa-edit"></i> Enter Marks
+                    </a>
+                    <a href="{% url 'school:view_marks' %}" class="btn btn-info action-btn">
+                        <i class="fas fa-chart-bar"></i> View Marks
+                    </a>
+                    <a href="{% url 'school:export_marks' %}" class="btn btn-success action-btn">
+                        <i class="fas fa-download"></i> Export CSV
+                    </a>
+                </div>
+            </div>
+
+            <div class="marks-table-wrapper">
+                <h4 class="mb-3">
+                    <i class="fas fa-history text-primary"></i> Recently Entered Marks
+                </h4>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Subject</th>
+                                <th>Term</th>
+                                <th>Score</th>
+                                <th>Grade</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mark in recent_marks %}
+                            <tr>
+                                <td>
+                                    <strong>{{ mark.student.user_profile.user.get_full_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ mark.student.admission_number }}</small>
+                                </td>
+                                <td><span class="badge bg-info">{{ mark.subject.code }}</span></td>
+                                <td>{{ mark.get_term_display }}</td>
+                                <td><strong>{{ mark.score }}/{{ mark.max_score }}</strong></td>
+                                <td>
+                                    {% if mark.get_grade == 'A' %}
+                                        <span class="badge bg-success">A</span>
+                                    {% elif mark.get_grade == 'B' %}
+                                        <span class="badge bg-primary">B</span>
+                                    {% elif mark.get_grade == 'C' %}
+                                        <span class="badge bg-info">C</span>
+                                    {% elif mark.get_grade == 'D' %}
+                                        <span class="badge bg-warning">D</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">E</span>
+                                    {% endif %}
+                                </td>
+                                <td><small>{{ mark.created_at|date:"M d, Y" }}</small></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">No marks entered yet</p>
+                                    <a href="{% url 'school:mark_entry' %}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Start Entering Marks
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

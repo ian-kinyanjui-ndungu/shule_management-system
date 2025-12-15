@@ -1,0 +1,42 @@
+{% extends 'school/base.html' %}
+{% block title %}Classrooms{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between mb-4">
+        <h2><i class="fas fa-door-open"></i> Classrooms</h2>
+        <a href="{% url 'school:classroom_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Classroom
+        </a>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Level</th>
+                            <th>Capacity</th>
+                            <th>Students</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for classroom in classrooms %}
+                        <tr>
+                            <td>{{ classroom.name }}</td>
+                            <td>{{ classroom.level }}</td>
+                            <td>{{ classroom.capacity }}</td>
+                            <td>{{ classroom.student_count }}</td>
+                            <td>{{ classroom.description|truncatewords:10|default:"N/A" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center">No classrooms found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
